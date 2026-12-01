@@ -119,9 +119,15 @@ When invoked against an existing vault:
 2. Read `_meta/` config files — active folders, lint rules, governance settings
 3. Read `index.md` — what pages exist by category
 4. Read last 30 lines of `log.md` — recent activity
-5. For vaults with 100+ pages, run a dual search (lancedb + grep) for the topic at hand before creating anything new
+5. Before creating pages, search the topic in the approved corpus. For local-only material use bounded text search; otherwise use the existing authorized dual-search route for vaults with 100+ pages.
 
 Skipping orient causes duplicate pages, missed cross-references, and tag drift.
+
+## Local-only archive / query exception
+
+For a user-authorized local research archive or a LOCAL_ONLY_NO_EXTERNAL_EMBEDDING corpus, follow [local archive acceptance](references/local-archive-acceptance.md) before the normal ingest/search defaults below. Reuse the current archive conventions; do not bootstrap/migrate a vault or invoke embedding for this branch. Keep actual sources as evidence, run a natural-question-to-text-search acceptance with page/source readback, and retain one negative case. Completion requires an observed receipt, not a manually asserted PASS. Use the existing syntax checker and bounded-output tools; record observed rework in the existing task report.
+
+Mechanical helper: scripts/verify_local_retrieval.py (existing rg, local-only, no writes/network). It verifies lexical retrieval and source linkage, not semantic relevance. Readback remains required; detailed invocation, safety boundaries and completion criteria are in the reference above.
 
 ## Page rules
 
@@ -190,7 +196,7 @@ This skill's role on ingest = receive the produced summaries, run AI classificat
 
 When the team asks a question:
 
-1. **AI auto-retrieves** relevant vault pages via dual search (lancedb + grep, parallel, merged rank) — based on conversation context, not requiring explicit `@knowledge` invocation
+1. **AI auto-retrieves** relevant vault pages using the authorized search route. Local-only: follow the local archive acceptance exception above; otherwise dual search (lancedb + grep, parallel, merged rank). No explicit `@knowledge` invocation is required.
 2. **Synthesize** answer grounded in retrieved pages; cite source paths
 3. **Format for Discord** — structured lists with bold / emoji / indentation / dash alignment; no Markdown tables (they break on Discord); 1–2 columns = single list, 3+ columns = grouped display
 4. **For complex outputs** (charts, slides), delegate to other skills: "ask OpenClaw to generate a Notion report" or "ask GPT to generate an image"
@@ -247,7 +253,7 @@ Vaults are Git-tracked from initialization. Every action (page create / update /
 
 - **Default:** Gemini embedding via `openclaw-lancedb-knowledge`. Required because client teams already use this pipeline successfully and the recall improvement directly supports the "employee query hit rate" north-star metric.
 - **Client uses their own Google API key** — set at onboarding. This both keeps cost-of-embedding off Ansai's ledger AND makes off-boarding clean (client takes the key with them, no migration needed).
-- Privacy-strict clients can switch to local hash embedding (lancedb skill supports it) — accept the recall hit.
+- Privacy-strict / local-only tasks use bounded local text search with source readback; do not change embedding providers or assume a local vector index makes query processing offline. Approved production embedding remains Gemini; no fallback is enabled here.
 - Secret redaction runs before any text is sent to Gemini (lancedb skill enforces this).
 
 ### Off-boarding
@@ -265,7 +271,7 @@ This skill delegates ALL search to other skills; nothing runs here directly.
 - Each team's vault gets one lancedb project: `--project <team-name>`
 - Bootstrap runs `bootstrap_openclaw_lancedb.py` with the vault path as `--workspace`
 - Incremental indexing runs via lancedb skill cron, plus after each manual schema migration
-- Query operations call dual search: lancedb (semantic) + grep (text), in parallel, merged ranker
+- Non-local-only queries use the authorized dual search: lancedb (semantic) + grep (text), in parallel, merged ranker. Local-only queries instead use the bounded text-search exception above; existing vector indexes may still send query embeddings externally.
   - v1.0 merge rule: pages hit by both score get a boost; otherwise weighted blend (semantic 0.7, text 0.3)
   - v1.x: refine ranker once usage data exists
 

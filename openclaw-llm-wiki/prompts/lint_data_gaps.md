@@ -70,18 +70,18 @@ A page is gap-flagged if ANY of:
    began with a valid prefix, and never enforced the same-deployment
    vault-parent constraint even though this prompt promised it.
 5. Access to other configured local sources, in priority order:
-   - `openclaw-lancedb-knowledge` index for THIS vault only (semantic search — runs locally; embeddings already computed; no NEW remote API call for the gap-fill itself)
+   - THIS vault text files via scoped rg/grep (no query embedding; an existing vector index does not establish offline query execution)
    - `openclaw-discord-server-backup` outputs (Discord channel history summaries)
    - `*-daily-backup` summary files (per-team)
    - Notion ingest staging
    - Sibling vaults (only those in `_meta/cross-vault-allow.yaml`)
-6. **NEVER** web search; **NEVER** ask the user to web search; **NEVER** call any NEW external API for this lint pass. The existing lancedb embedding index for THIS vault is OK to read (no new embedding traffic). Calling Gemini to embed NEW gap-fill candidate text is **NOT** OK during lint — that would leak content to a remote API outside the user's awareness. If you need to embed new text, surface it as a "consultant manually re-index after review" recommendation instead of doing it automatically.
+6. **NEVER** web search; **NEVER** ask the user to web search; **NEVER** call any NEW external API for this lint pass. Do not invoke the lancedb search wrapper in this local-only pass: it may embed the query remotely even when the index already exists. Calling Gemini to embed queries or NEW gap-fill candidate text is **NOT** OK during lint — that would send content to a remote API outside this pass's authorization. If you need to embed new text, surface it as a "consultant manually re-index after review" recommendation instead of doing it automatically.
 
 ## Procedure
 
 1. **Scan vault** and identify all gap pages per the criteria above
 2. **For each gap page**, do a local-source search in this order:
-   - a. Same vault's lancedb index for related chunks (top-5 hits)
+   - a. Same vault's Markdown/source files using scoped fixed-string rg/grep; read returned passages and sources before judging relevance
    - b. Discord backup history (`openclaw-discord-server-backup` outputs) for the page title + top entities
    - c. Daily-backup summaries (per-team) for relevant dates / topics
    - d. Notion ingest staging for matching topic
