@@ -75,7 +75,7 @@ def validate_slug(value: str, field_name: str) -> str:
     """Reject non-slug input. Used for --team, rename dst, any string that
     becomes part of a filesystem path or gets pasted into an agent file.
 
-    Accepts: `mifiya`, `mifiya-brand`, `team-1`, `123`, `1team` (digits OK,
+    Accepts: `demo`, `team-demo`, `team-1`, `123`, `1team` (digits OK,
     including leading-digit and all-digit slugs — useful for date/year
     suffixes like `2026q1` or numeric project codes).
     Rejects: `../`, `team/sub`, `team name`, `team$bad`, `..`, `.`, empty
@@ -158,7 +158,7 @@ def git_identity_ok(vault: Path) -> tuple[bool, str]:
     for a commit — global/local config, env vars (GIT_AUTHOR_NAME/EMAIL +
     GIT_COMMITTER_NAME/EMAIL) — but **refuse Git's implicit fallback** to a
     fabricated `{user}@{hostname}` identity. Without `useConfigOnly=true`,
-    `git var` happily returns `as_openclaw@hostname.local` even when no
+    `git var` happily returns `user@host.example` even when no
     identity was configured, and the auto-commit would then succeed with
     an attribution nobody intended.
 

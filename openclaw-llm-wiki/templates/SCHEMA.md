@@ -8,7 +8,7 @@
 
 ## Roles
 
-- **Employee**: query in Discord, zero onboarding
+- **Employee**: query in an authorized channel
 - **Boss**: query + review lint reports + sign off on schema changes
 - **Consultant admin**: schema design + AI suggestion approval + migrations
 
@@ -17,14 +17,14 @@ Employees do not edit the schema or any vault files directly.
 ## Conventions
 
 - File names: lowercase, hyphens, no spaces (e.g., `{{TEAM_NAME_SLUG}}-brand-voice.md`)
-- Every page starts with YAML frontmatter (all 8 fields required, see below)
+- Every page starts with YAML frontmatter (all 9 fields required, see below)
 - Use `[[wikilinks]]` to link between pages — AI auto-fills at create time, no minimum enforced
 - When updating a page, always bump the `updated` date
 - Every new page must appear in `index.md` under the correct Layer-2 category
-- Every action must be appended to `log.md`
-- Git auto-commit is always on — never bypass
+- Log authorized changes in `log.md`; read-only requests do not write files
+- Use local Git for authorized writes. Never rerun the initializer against an existing vault.
 
-## Frontmatter (8 fields, ALL required)
+## Frontmatter (9 fields, ALL required)
 
 ```yaml
 ---
@@ -123,7 +123,7 @@ Define under {{TEAM_NAME}} below. Examples to seed:
 
 - `brand/` — brand voice, visual guidelines (essential for marketing teams)
 - `policies/` — HR policies, org chart, compliance
-- `deliverables/` — past reports / proposals (reusable across clients)
+- `deliverables/` — approved team reports / proposals
 - `meetings/` — meeting transcripts, consensus
 - `incidents/` — lessons learned, post-mortems
 
@@ -146,19 +146,13 @@ Define under {{TEAM_NAME}} below. Examples to seed:
 
 ## Search & retrieval
 
-This vault is dual-indexed:
-- **Semantic**: `openclaw-lancedb-knowledge` under project name `{{TEAM_NAME}}` (Gemini embedding default, client's own Google API key)
-- **Text**: `grep` runs in parallel
-- **Ranker**: merged (semantic 0.7 + text 0.3 by default; pages hit by both score get a boost)
+Use scoped, local text search (`rg` or `grep`) and read back the matching page and source. `index.md` is a catalog, not a vector index. `_meta/lancedb-config.yaml` records a possible project name, not a running service or approval to index.
 
-Reindex triggers:
-- After every Ingest action (delegated to lancedb skill cron)
-- Manual: `npm run incremental` from the team's lancedb folder
-- After every schema migration
+Keep ingestion, semantic search, cross-vault access, external processing and schedules off unless separately authorized. Do not infer permission from a configured key, a local vector store or a successful schema migration.
 
 ## Lint configuration
 
-Run weekly cron + admin can trigger anytime. Eventual Discord trigger is `@knowledge lint` (router planned for v0.6 — for now invoke via `Skill openclaw-llm-wiki ...` agent turn, or call `scripts/lint.py` from cron).
+Run on request. Use `--no-log` for read-only checks. The CLI reports checks 11 and 12 as pending; only an authorized agent task can perform them.
 
 Active checks (13):
 1. broken wikilinks
@@ -171,44 +165,26 @@ Active checks (13):
 8. log rotation (>500 entries)
 9. lancedb freshness
 10. **應建未建** — multi-source mentions without page
-11. **missing cross-refs** — AI auto-links without admin review
-12. **data gaps** — local-source first auto-fill; NEVER web search
+11. **missing cross-refs** — suggest links; modify only in an authorized batch
+12. **data gaps** — approved local sources only; NEVER web search
 13. **contradictions** — scan `contradictions: [...]` frontmatter for missing targets, one-sided pairings, or unresolved >30 days
 
-Append `## [YYYY-MM-DD] lint | N issues found | M auto-fixed` to log.md after each run.
+Record completed changes only in an authorized write session.
 
-## Privacy / embedding
+## Privacy and backup
 
-- Gemini embedding default (high recall for "employee query hit rate" north-star)
-- Client uses their own Google API key — set at onboarding, taken on off-boarding
-- Privacy-strict teams can switch to local hash embedding (accept recall hit)
-- Secrets (`.env`, tokens, credentials) excluded from indexing by default
+- Do not put secrets, credentials or raw private exports in this vault, Git, prompts or logs.
+- Keep a separately verified private local copy including `.git`, metadata and untracked files. Restore to a new location first.
+- Export, share or use an external service only after explicit approval of the data, destination and cost.
 
 ## Schema evolution governance
 
-- Onboarding: consultant admin designs schema with boss
-- Ongoing: client admin can self-serve schema changes with 5 guardrails:
-  1. Role-gated (admin only; not employees)
-  2. Preview impact before commit
-  3. Git rollback always available
-  4. Two-step confirmation for destructive ops (delete folder, change type, change required frontmatter)
-  5. Auto-notify consultant on any admin-side schema change
-
-## Off-boarding
-
-- Vault is portable: plain markdown in 20 folders, zip on request
-- Client takes their Google API key with them (set at onboarding)
-- Lancedb index can be rebuilt by client (open source)
-- No vendor lock-in
+1. Confirm admin authority; role labels alone grant no permissions.
+2. Preview the impact and verify a clean working tree and separate backup.
+3. Obtain approval and two-step confirmation for destructive operations.
+4. Verify the scoped local commit and file changes; stop on errors.
+5. Report to the requester. Do not notify others or reindex automatically.
 
 ## Team-specific overrides for {{TEAM_NAME}}
 
-<!-- Add team-specific rules here. Examples:
-- "Always tag client deliverables with the engagement code"
-- "Brand voice references must link to [[brand-voice]]"
-- "Meeting notes are routed from meetings/ via mifiya-daily-backup"
--->
-
-## Version
-
-v0.5.1 — schema reflects 30-question alignment 2026-06-25 + Karpathy-pattern fills (summaries/ folder, lint check 13 contradictions). See repo CHANGELOG.md for the full v0.1 → v0.5.1 trail.
+<!-- Example: File equipment return procedures under sops/ and rule changes under decisions/. -->

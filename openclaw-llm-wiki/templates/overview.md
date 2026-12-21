@@ -1,6 +1,6 @@
 # Overview — {{TEAM_NAME}}
 
-> **Regenerated periodically** (suggested: monthly cron, or after any major decision). This page is the top-level synthesis of the entire vault, distinct from `index.md` (which catalogs every page).
+> **Update on request** after significant decisions. This page is the top-level synthesis of the entire vault, distinct from `index.md` (which catalogs every page).
 >
 > Last regenerated: {{INIT_DATE}}
 
@@ -19,7 +19,7 @@
 
 ## Top topics by query traffic (last 30 days)
 
-<!-- TODO at regeneration: AI reads queries/ folder and lancedb query log -->
+<!-- TODO at regeneration: Use only authorized local query records, if available -->
 
 1. Topic A — `[[page-name]]` — N queries
 2. Topic B — `[[page-name]]` — N queries

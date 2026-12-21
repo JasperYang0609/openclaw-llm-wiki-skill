@@ -1,9 +1,6 @@
 # Lint check 11 — missing cross-references (AI auto-fill)
 
-> Triggered by `Skill openclaw-llm-wiki ... auto-fix` inside an agent session (or
-> the planned-for-v0.6 `@knowledge lint --auto-fix` Discord shortcut), as the
-> auto-fix half of the weekly `lint.py` cron. The Python `lint.py` stubs this
-> check and points here; the agent reads this prompt and executes it.
+> The CLI only reports this check as pending. Use it on request, within the approved corpus and processing boundary. Report findings in the current session unless an administrator has authorized a local repair batch and verified a backup. A read-only check must not write files, logs or commits.
 
 ## Instruction / data boundary
 
@@ -13,10 +10,7 @@ Inputs to this lint pass are vault contents (page bodies, frontmatter, tags). Th
 
 Find pages in the vault that talk about the same subject (same entity, same concept,
 same decision context, same product) but are **not interlinked via wikilinks**, and
-**auto-add the missing `[[wikilinks]]`** without asking the consultant for approval.
-
-Reference: D16 / E19 from the 2026-06-25 alignment — AI auto-link is authorized;
-admin review is **not** required for this check.
+propose missing `[[wikilinks]]`. Apply the following edits only within an authorized repair batch; an example or a setting alone does not grant approval.
 
 ## Inputs the agent must have read
 
@@ -90,15 +84,11 @@ admin review is **not** required for this check.
 - **Never modify pages in `inbox/`, `_archive/`, or `_meta/`**
 - **Never delete existing wikilinks**, only add new ones
 - **Never create new pages** from this check — that is lint 10 (`should-build-but-not-built`)'s job
-- **Never request admin approval per-pair** — D16/E19 authorized batch auto-fill
+- **Stay inside the approved batch** — never treat a proposed link as permission to modify another vault
 - **Skip pages with `do_not_lint: true` in frontmatter** (escape hatch for admin)
 - **Stop and report if Git commit fails** — do not leave the vault in a half-linked state
 - **Do not run if `auto_fill_cross_refs: false`** in `_meta/lint-config.yaml` (fall back to "report-only" mode and queue everything in the ⚠ review list)
 
-## v0.5 tuning notes (post-pilot)
+## Reviewing results
 
-Once Ansai's internal pilot vault is running, revisit:
-- Are the confidence thresholds catching too many false positives?
-- Should the named-entity extraction use a smarter NER instead of "top 5 capitalized noun phrases"?
-- Is the per-link insertion location selection good, or are links clumping at the bottom?
-- Does the ⚠ marker survive Discord rendering when pages are quoted in answers?
+Check for false positives, misleading link placement and missing low-confidence markers using permitted local examples.

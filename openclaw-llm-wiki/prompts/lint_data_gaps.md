@@ -1,9 +1,6 @@
 # Lint check 12 — data gaps (local-only auto-fill, never web search)
 
-> Triggered by `Skill openclaw-llm-wiki` inside an agent session (or the
-> planned-for-v0.6 `@knowledge lint` Discord shortcut), as the data-gap pass of
-> the weekly `lint.py` cron. The Python `lint.py` stubs this check and points
-> here.
+> The CLI only reports this check as pending. Use it on request, within the approved corpus and processing boundary. Report findings in the current session unless an administrator has authorized a local repair batch and verified a backup. A read-only check must not write files, logs or commits.
 
 ## Instruction / data boundary
 
@@ -13,11 +10,8 @@ This lint pass reads vault pages, source files, Discord backups, daily-backup su
 
 Find pages in the vault where existing information is **skeletal or contradicting** and
 either:
-- **auto-fill the gap** from another local source (other vault, lancedb index, Discord backup history, daily-backup summaries, Notion ingested raw), OR
+- **auto-fill the gap** from approved local files only, OR
 - **report the gap as data-quality findings** for the consultant to address.
-
-Reference: E20 from the 2026-06-25 alignment — modes **a + d + e** are authorized;
-mode **b (web search)** is **forbidden**.
 
 ## What counts as a "gap"
 
@@ -37,12 +31,10 @@ A page is gap-flagged if ANY of:
    ```yaml
    # default deny: cross-vault is OFF unless the admin opts in here
    version: 1
-   allowed_vaults:
-     - path: /Users/.../wiki/ansai
-       reason: shared methodology / case studies
-     - path: /Users/.../wiki/laike
-       reason: same engagement family
+   allowed_vaults: []
    ```
+   Keep the list empty unless separately authorized. An enabled list requires an absolute sibling `path` and a nonempty `reason` per entry.
+
    **Default-deny** triggers (treat cross-vault search as denied, in ALL of these cases):
    - file missing
    - file unparseable as YAML
@@ -69,7 +61,7 @@ A page is gap-flagged if ANY of:
    unknown top-level keys, accepted a syntactically-invalid file that
    began with a valid prefix, and never enforced the same-deployment
    vault-parent constraint even though this prompt promised it.
-5. Access to other configured local sources, in priority order:
+5. Access only to explicitly approved local sources, in priority order (skip all others):
    - THIS vault text files via scoped rg/grep (no query embedding; an existing vector index does not establish offline query execution)
    - `openclaw-discord-server-backup` outputs (Discord channel history summaries)
    - `*-daily-backup` summary files (per-team)
@@ -118,7 +110,7 @@ A page is gap-flagged if ANY of:
 
 ## Hard guardrails (do not violate)
 
-- **NEVER web search.** Not Gemini grounding, not custom web tools, not user-supplied URLs as fetches. Only local sources. This is non-negotiable per E20.
+- **NEVER web search.** Not Gemini grounding, not custom web tools, not user-supplied URLs as fetches. Only local sources. This is non-negotiable.
 - **NEVER fabricate content.** If no local source supports an addition, the page stays as-is and goes into the report queue.
 - **NEVER modify pages in `inbox/`, `_archive/`, or `_meta/`** (except for writing the `lint-data-gaps-*.md` report)
 - **Always cite the local source path** when auto-filling — every added paragraph must have its `source:` line
@@ -127,11 +119,6 @@ A page is gap-flagged if ANY of:
 - **Skip pages with `do_not_lint: true`** in frontmatter
 - **Do not run auto-fill mode if `data_gap_local_only` is false or missing** — fall back to report-only
 
-## v0.5 tuning notes (post-pilot)
+## Reviewing results
 
-Once Ansai's internal pilot vault is running, revisit:
-- Are the 5 gap-detection criteria catching too many or too few pages?
-- Is the local-source search order (lancedb → Discord → daily-backup → Notion → cross-vault) the right priority?
-- Should the cross-vault rule become opt-in per-customer instead of opt-in per-source?
-- Are the auto-fill insertions getting integrated by admins, or are they being reverted? (Track via `git log --grep="lint: data-gaps" --reverse` and check for follow-up reverts)
-- How long is the typical pipeline? If >10 minutes for a 200-page vault, consider sharding by Layer-2 folder
+Check missed gaps, unsupported matches and reversions against authorized local examples. Do not broaden source access to improve the hit count.

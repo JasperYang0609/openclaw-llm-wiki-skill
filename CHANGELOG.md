@@ -1,8 +1,10 @@
 # Changelog
 
+> Historical notes, not installation instructions or permissions. See [current setup](README.md) for the local-only workflow.
+
 ## v0.5.6 — 2026-06-26 (Hermes Round 5 closure: commit atomicity, signing bypass, strict YAML)
 
-Closes Hermes Round 5: 1 blocker + 3 important + 4 minor. Test suite grows to 43 (was 34; +9 R5 regression). External client onboarding (米菲亞 / 萊可 / 方成事) gated on the next Hermes review of this version.
+Closes Hermes Round 5: 1 blocker + 3 important + 4 minor. Test suite grows to 43 (was 34; +9 R5 regression). External onboarding was subject to a subsequent review.
 
 ### Hermes B1 (BLOCKER — `migration_plan.git_commit()` still rejected env-only identity AFTER mutation) — fixed
 
@@ -154,7 +156,6 @@ This is now lesson #5 alongside the Round-3 four. Future audits should explicitl
 - `overview.md` auto-regeneration cron
 - AI-runtime implementation of lint checks 11 + 12
 - Karpathy v2 full alignment (claim-level confidence, AI contradiction detection, automatic supersession)
-- F23 pricing decision (Ansai team)
 
 ## v0.5.4 — 2026-06-25 (Hermes Round 3: security + git semantics + tests)
 
@@ -204,7 +205,6 @@ These four patterns are now applied to v0.5.4. Future reviews should explicitly 
 - AI-runtime implementation of lint checks 11 + 12 (the prompts are ready)
 - `overview.md` auto-regeneration cron
 - Karpathy v2 full alignment (claim-level confidence, AI contradiction detection, automatic supersession)
-- F23 pricing
 - Discord `@knowledge` router
 
 ## v0.5.3 — 2026-06-25 (production-readiness audit pass)
@@ -230,16 +230,11 @@ Second-angle review (production-readiness / first-time install / error path) cau
 
 **Aspirational-Discord-triggers honesty**
 
-- 10+ doc sites referenced `@knowledge lint`, `@knowledge rollback`, `@智庫 lint` as if shipped. The Discord bot / agent router that wires those mentions to this skill is **not in this repo and not in any sibling repo**. Every mention now says "planned for v0.6" or points at the actual invocation: `Skill openclaw-llm-wiki ...` inside a Codex/Claude turn, or direct `scripts/lint.py` invocation. Affects: SKILL.md, SCHEMA.md template, both prompts, lint.py stub messages, init_vault.py next-steps print, example-mifiya-schema.md.
+- 10+ doc sites referenced `@knowledge lint`, `@knowledge rollback`, `@智庫 lint` as if shipped. The Discord bot / agent router that wires those mentions to this skill is **not in this repo and not in any sibling repo**. Every mention now says "planned for v0.6" or points at the actual invocation: `Skill openclaw-llm-wiki ...` inside a Codex/Claude turn, or direct `scripts/lint.py` invocation. Affects: SKILL.md, SCHEMA.md template, both prompts, lint.py stub messages, init_vault.py next-steps print, example-team-schema.md.
 
 **README quickstart added**
 
 - README's install section just said `git clone && cp -R` and stopped. First-time user had no idea what to run next. Added an explicit "Quickstart" with example `init_vault.py`, `lint.py`, `migration_plan.py` commands and a note that lancedb is optional on day 1. Python 3.9+ requirement is now stated.
-
-**Cron job e3271517 message**
-
-- The prompt-tuning weekly cron's `message` field used `tag @Jasper（user id 960433085042798623）` (Chinese prose) rather than Discord mention syntax. A Codex agent receiving this might or might not convert it. Updated to explicitly say "use Discord mention syntax `<@960433085042798623>` (not a description)". Also switched the prompts-file references from bare relative paths to absolute `/Users/as_openclaw/.openclaw/workspace/skills/openclaw-llm-wiki/prompts/...` paths so the cron context can find them regardless of working directory.
-- Backup of jobs.json saved as `jobs.json.bak-20260625-2204-before-prompt-tuning-msg-fix`.
 
 **Better error messages**
 
@@ -272,7 +267,7 @@ Fixes 20 inconsistencies surfaced by an independent cold-read audit + self-scan 
 - `CLAUDE.md` template: "9 schema-level + 1 + 3 AI-required" → "10 + 1 + 2" (now matches AGENTS.md); "19+1 Layer-2" → "20 Layer-2"
 - `init_vault.py`: docstring "(v0.3)" → "(v0.5)"; "19 Layer-2" in docstring → 20; LINT_CONFIG_TEMPLATE "All 12 checks" → 13; commit message "v0.3 layout" → "v0.5 layout"; `--all` help "all 19" → "all 20"
 - `migration_plan.py`: docstring "(v0.3)" → "(v0.5)"; "one of the 19 Layer-2 folders" → 20
-- `example-mifiya-schema.md`: header "v0.2" → v0.5.1; "19-folder Layer-2 structure" → 20-folder; "one of the 19 Layer-2 types" → 20; "Nice-to-have folders not active" line clarified to "15 active of 20"
+- `example-team-schema.md`: header "v0.2" → v0.5.1; "19-folder Layer-2 structure" → 20-folder; "one of the 19 Layer-2 types" → 20; "Nice-to-have folders not active" line clarified to "15 active of 20"
 
 **README bundled-resources list completed**
 - Was missing `CLAUDE.md`, `AGENTS.md`, `overview.md`. All three now listed.
@@ -291,7 +286,7 @@ Fixes 20 inconsistencies surfaced by an independent cold-read audit + self-scan 
 
 ## v0.5.1 — 2026-06-25 (same day patch)
 
-Adds `AGENTS.md` as the OpenAI Codex / ChatGPT Codex equivalent of `CLAUDE.md`. Now whichever agent runtime starts up inside a vault — Claude Code, Codex, or OpenClaw — auto-loads the same orientation pointer that directs it to `SCHEMA.md`. This matters because most existing daily-backup crons run on `openai-codex/gpt-5.5` and would otherwise miss the Claude-only file.
+Adds `AGENTS.md` as the OpenAI Codex / ChatGPT Codex equivalent of `CLAUDE.md`. Now whichever agent runtime starts up inside a vault — Claude Code, Codex, or OpenClaw — auto-loads the same orientation pointer that directs it to `SCHEMA.md`.
 
 Files added:
 - `openclaw-llm-wiki/templates/AGENTS.md` — mirror of `CLAUDE.md` with Codex-tailored framing
@@ -333,9 +328,8 @@ Closes three gaps from a direct comparison against [Karpathy's LLM Wiki gist (v1
 
 ### Outstanding for v0.6
 
-- Tune prompts using Ansai pilot data (first weekly cron run: 2026-06-29 09:37 Asia/Taipei)
+- Evaluate prompt precision on synthetic sample vaults
 - Add `overview.md` auto-regeneration cron (monthly)
-- F23 pricing (still deferred)
 
 ## v0.4 — 2026-06-25
 
@@ -352,16 +346,10 @@ Adds the AI-runtime prompts for lint checks 11 and 12 (the two checks `lint.py` 
 
 **README update**
 - Lists the two new prompt files in Contents.
-- Status section notes pilot ordering: Ansai own vault first (faster feedback loop), then Mifiya.
-
-**Pilot ordering decision (2026-06-25)**
-- Mifiya's data feedback loop is slow → Ansai's internal vault becomes the v0.4 pilot for prompt tuning.
-- v0.5 will revisit prompt thresholds and gap-detection rules using Ansai pilot data.
 
 ### Outstanding for v0.5+
 
-- Tune both prompts using Ansai pilot data (named-entity extraction quality, gap-detection precision, insertion-location heuristics)
-- F23 pricing decision (deferred to Ansai team; early-stage clients onboard free during pilot)
+- Evaluate both prompts on synthetic fixtures (named-entity extraction quality, gap-detection precision, insertion-location heuristics)
 - Smoke tests for the prompts (will need a fixture vault + golden output)
 
 ## v0.3 — 2026-06-25
@@ -389,22 +377,17 @@ Scripts and reference example brought in line with the v0.2 schema. SKILL.md / t
 - Auto-commits the change to Git when applied (matches F27 guardrail)
 - Updates `_meta/active-folders.md` on enable/disable/rename
 
-**`references/example-mifiya-schema.md` (rewritten)**
-- Reflects the 8-field frontmatter
-- Lists Mifiya-specific active folders (15 active of 19; metrics/vendors/templates/glossary inactive)
-- Documents the `mifiya-daily-backup` ingest routing
-- Adds privacy / embedding section (Mifiya supplies own Google API key)
-- Adds off-boarding readiness section
+**Reference schema (historical example)**
+- Illustrated frontmatter, active folders, source routing, privacy and off-boarding. The current fictional example is [here](openclaw-llm-wiki/references/example-team-schema.md).
 
 ### Outstanding for v0.4+
 
 - Lint checks 11 (missing_cross_refs) and 12 (data_gaps) need an AI runtime implementation living in `openclaw-llm-wiki/prompts/`
-- F23 pricing decision still deferred to Ansai team
 - Smoke tests live in CI (not yet bundled)
 
 ## v0.2 — 2026-06-25
 
-Schema and SKILL.md reflect the 30-question design alignment completed with Jasper on 2026-06-25.
+Schema and SKILL.md reflect the design agreed on 2026-06-25.
 
 ### Highlights vs v0.1
 
@@ -417,7 +400,6 @@ Schema and SKILL.md reflect the 30-question design alignment completed with Jasp
 - Folder-on-demand: do not pre-create empty folders
 - Skill scope deliberately narrowed: ingest pipeline is now fully delegated to `openclaw-discord-server-backup` + per-team `*-daily-backup` crons
 - Search is dual: `openclaw-lancedb-knowledge` semantic + `grep` text, parallel + merged ranker (semantic 0.7 / text 0.3, boost on both-hit)
-- Long-term plan: this skill unifies and replaces the legacy `wiki-maintainer` skill once Ansai internal vault is migrated
 
 **Page rules**
 - Build threshold: **1 source + AI substance filter** (was 2+ sources). Captures "important things only discussed once" while filtering chit-chat
@@ -440,16 +422,13 @@ Schema and SKILL.md reflect the 30-question design alignment completed with Jasp
 - Embedding default: Gemini via lancedb skill; **client supplies their own Google API key** at onboarding (also makes off-boarding clean)
 - Off-boarding: vault is portable markdown, zip on request; no vendor lock-in
 
-**Deferred to Ansai team**
-- Pricing model (bundle vs add-on) — likely add-on pack, finalized in team planning
-
 ### Outstanding for v0.3
 
 - Rewrite `scripts/init_vault.py` for 19-folder structure + Git auto-commit init
 - Add `scripts/lint.py` covering all 12 checks
 - Add `scripts/migration_plan.py` for schema evolution preview
-- Update `references/example-mifiya-schema.md` to v0.2 schema
+- Update `references/example-team-schema.md` to v0.2 schema
 
 ## v0.1 — 2026-06-15
 
-Initial draft. Five-category Layer-2 (entities / concepts / comparisons / syntheses / queries). Single-vault-per-deployment architecture. Search delegated to `openclaw-lancedb-knowledge`. Coexisted with `wiki-maintainer`.
+Initial draft. Five-category Layer-2 (entities / concepts / comparisons / syntheses / queries). Single-vault-per-deployment architecture. Search delegated to `openclaw-lancedb-knowledge`.

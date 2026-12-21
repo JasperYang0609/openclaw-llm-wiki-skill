@@ -1,145 +1,40 @@
-# OpenClaw LLM Wiki Skill
+# 企業智庫｜OpenClaw LLM Wiki
 
-OpenClaw skill that turns a Markdown vault into a team knowledge base — sales label **企業智庫 / Enterprise Knowledge Hub**.
+把團隊的決策、流程和常見問答整理成可查來源的 Markdown 資料夾（vault）。每個團隊獨立使用一個 vault，資料和技能分開存放。
 
-Built on Karpathy's LLM Wiki pattern, productized for OpenClaw deployments. One vault per OpenClaw deployment; each client team (米菲亞 / 萊可 / 方成事 / 安賽 / future clients) runs its own.
+## 免改碼安裝（固定版本）
 
-## Scope (this skill owns)
+請在要使用的 OpenClaw 工作區操作，備妥支援 Git 技能安裝的 OpenClaw、Git（支援 `git init -b`）和 Python 3.9 以上版本。若已有同名技能，先停下，備份原版本與自訂內容，不要強制覆蓋。首次安裝請核對來源與版本，依提示審閱後再確認：
 
-- Vault schema: 20 Layer-2 folders (folder-on-demand), 8-field required frontmatter, mixed-strictness tag taxonomy
-- AI-driven classification into folders with confidence gating
-- Wikilink auto-creation and cross-reference maintenance
-- Lint: 13 checks including Karpathy-pattern "should-build-but-not-built", auto-cross-ref, local-only data-gap fill, and contradiction scan
-- Schema evolution governance: 5 admin guardrails + Git auto-commit + rollback
-- Discord-first query formatting (no Markdown tables, no Marp slides, no charts — those are delegated)
-
-## Delegated to other skills
-
-- **Ingest pipeline** → [`openclaw-discord-server-backup`](https://github.com/JasperYang0609/openclaw-discord-server-backup) + per-team `*-daily-backup` crons
-- **Semantic search** → [`openclaw-lancedb-knowledge`](https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill) (Gemini embedding default, client uses own API key)
-- **Text search** → `grep` runs in parallel with lancedb; merged ranker
-- **Complex outputs** → ask OpenClaw to make a Notion report, or GPT to generate an image
-
-This skill is **not** a replacement for Notion / Drive / Chat. It complements them with an AI-retrieval-optimized knowledge layer.
-
-## Roles
-
-| Role | Behavior |
-|---|---|
-| Employee | Discord chat only; zero onboarding |
-| Boss | Same as employee + reviews lint, signs off on schema changes |
-| Consultant admin | Owns schema design, lint monitoring, AI suggestion approval, migrations |
-
-## Install
-
-Requires Python 3.9+ and `git`. Lancedb integration is optional on day 1 (text grep still works).
-
-```bash
-git clone https://github.com/JasperYang0609/openclaw-llm-wiki-skill.git
-cp -R openclaw-llm-wiki-skill/openclaw-llm-wiki ~/.openclaw/workspace/skills/
+```sh
+openclaw skills install git:JasperYang0609/openclaw-llm-wiki-skill@install-2026.12.21
+openclaw skills info openclaw-llm-wiki
 ```
 
-(Optional) install the sibling skills for full functionality:
-- [`openclaw-lancedb-knowledge`](https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill) — semantic search
-- [`openclaw-discord-server-backup`](https://github.com/JasperYang0609/openclaw-discord-server-backup) — Discord channel ingest
+第二行應顯示 `openclaw-llm-wiki` 可用，且來源是剛安裝的工作區。這只證明 CLI 找得到技能，**尚未建立智庫**，也不代表執行中的助理已載入。找不到時先查工作區、版本和安裝訊息，不要改裝原始碼根目錄或強制重裝。固定版本不會自動跟隨主線。
 
-## Quickstart
+### 把這段交給助理
 
-Initialize a vault for a team (default location `~/.openclaw/wiki/team/`, default folders Core 10 + `brand/`):
+> 請用 openclaw-llm-wiki 幫我建立最小本機企業智庫。先和我確認代號、用途、全新的私人資料夾及本機備份位置。若目標已存在、有連結或有舊資料，請停止，不覆蓋也不重新初始化。只建預設資料夾和本機 Git 初始版本，使用 `--skip-lancedb`。不匯入文件、不外傳、不建向量索引、不接雲端或排程。完成後請核對初始提交、工作樹與備份，回報結果，不要貼出資料內容。
 
-```bash
-python3 ~/.openclaw/workspace/skills/openclaw-llm-wiki/scripts/init_vault.py \
-    --vault-path ~/.openclaw/wiki/mifiya \
-    --team mifiya \
-    --domain "Mifiya consulting team — brand, customers, methods, SOPs" \
-    --skip-lancedb     # drop this flag once openclaw-lancedb-knowledge is installed
-```
+例如代號 `team-demo`、用途「整理器材借用流程與保養決策」。代號限 1–40 個小寫英文字母、數字及分隔用的單一連字號。用途只寫簡短、非敏感的說明，不需要 API 金鑰。安裝會從 GitHub 下載技能；本機建庫不需把資料交給外部服務。使用遠端助理時，請勿把私人文件或內容貼入對話。
 
-Enable extra folders at init time with `--enable policies --enable deliverables`, or enable later via `scripts/migration_plan.py`.
+### 驗收與資料保護
 
-Run health-check anytime:
+- **建庫前**：確認已有可用且獲准的 Git 作者與提交者身分。工具的自動提交不簽章，會略過 Git 的 `pre-commit`、`commit-msg` 檢查；若政策不允許，請停止，不要降低安全設定。
+- **建庫後**：預設 10 個核心分類加 `brand/`，另有 `inbox/`、`_meta/`、`SCHEMA.md`、`index.md`、`log.md` 等。確認本機 Git 有初始提交、沒有未提交變更或遠端。`index.md` 是文字目錄；`_meta/lancedb-config.yaml` 只記錄名稱，兩者都不代表已建立向量索引。
+- **備份與復原**：在同意且不會同步到雲端的本機位置另存完整副本（含隱藏檔、`.git`、`_meta/` 和未追蹤檔），核對檔案及 Git 版本。Git 歷史不能取代備份。復原先在另一個空位置驗證，保留原件；升級技能不用重建 vault。
+- **已存在或中途失敗**：保留現場，經同意先備份，再選新位置或另做復原評估。不要直接重跑 `init_vault.py`；即使沒加 `--overwrite`，它仍可能重寫 `_meta/` 設定或將既有工作納入提交。拒絕覆蓋是助理在呼叫腳本前執行的保護。
 
-```bash
-python3 ~/.openclaw/workspace/skills/openclaw-llm-wiki/scripts/lint.py \
-    --vault-path ~/.openclaw/wiki/mifiya
-```
+## 使用範圍
 
-Preview a schema change (dry-run; add `--apply` to commit):
+- 用本機文字搜尋已授權的資料，回讀來源再回答。範例：「器材歸還時要檢查什麼？請列出依據，找不到就說明。」空智庫不會自動取得團隊資料。
+- 管理者可先預覽分類變更，並對授權範圍做健康檢查。13 項檢查中，跨頁連結與資料缺口兩項需助理判讀，Python 只會提示待處理。Discord 提及路由、通知與定期工作不隨技能安裝。
+- [Discord 備份](https://github.com/JasperYang0609/openclaw-discord-server-backup)與[語意搜尋](https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill)是獨立選項。安裝本技能不授權匯入、跨庫查詢、外部模型處理、上傳、付費或索引。即使有本機向量庫，查詢仍可能外送；未另行核准就只用本機文字搜尋。
 
-```bash
-python3 ~/.openclaw/workspace/skills/openclaw-llm-wiki/scripts/migration_plan.py \
-    --vault-path ~/.openclaw/wiki/mifiya enable policies
-```
+## 原始碼與維護
 
-> **Discord triggers** like `@knowledge lint` / `@智庫 lint` are referenced in SKILL.md as the eventual operator UX. The Discord/agent router that wires those mentions to this skill is **planned for v0.6 and is not in this repo**. For now, invoke the skill via your agent runtime (`Skill openclaw-llm-wiki ...` inside a Codex or Claude Code turn) or run the Python scripts directly as shown above.
+- [技能操作規則](openclaw-llm-wiki/SKILL.md) · [虛構團隊範例](openclaw-llm-wiki/references/example-team-schema.md) · [本機查詢驗收](openclaw-llm-wiki/references/local-archive-acceptance.md)
+- [建庫腳本](openclaw-llm-wiki/scripts/init_vault.py) · [健康檢查](openclaw-llm-wiki/scripts/lint.py) · [分類變更預覽](openclaw-llm-wiki/scripts/migration_plan.py) · [版本紀錄](CHANGELOG.md)
 
-## Contents
-
-- `openclaw-llm-wiki/SKILL.md` — main skill instructions (orient, page rules, query, lint, governance)
-- `openclaw-llm-wiki/templates/` — `SCHEMA.md`, `CLAUDE.md`, `AGENTS.md`, `index.md`, `log.md`, `overview.md` for new vault initialization
-- `openclaw-llm-wiki/scripts/init_vault.py` — one-shot vault bootstrap: 20-folder structure (folder-on-demand) + Git auto-commit + lancedb wiring + CLAUDE.md + AGENTS.md + overview.md scaffold
-- `openclaw-llm-wiki/scripts/lint.py` — runs 13-check lint (10 schema-level fully implemented including contradictions scan; 2 AI-required checks stubbed for agent runtime)
-- `openclaw-llm-wiki/scripts/migration_plan.py` — preview & apply schema changes (`enable` / `disable` / `rename` / `add-frontmatter-field`) with two-step confirmation + Git auto-commit
-- `openclaw-llm-wiki/prompts/lint_missing_cross_refs.md` — AI prompt for lint check 11 (batch auto-link, no admin approval)
-- `openclaw-llm-wiki/prompts/lint_data_gaps.md` — AI prompt for lint check 12 (local sources only; **never** web-search)
-- `openclaw-llm-wiki/references/example-mifiya-schema.md` — filled-in SCHEMA reference for a marketing-consulting client
-
-## Vault structure (20 Layer-2 folders)
-
-- **Core 10**: `decisions/` `sops/` `customers/` `products/` `contacts/` `people/` `concepts/` `comparisons/` `syntheses/` `queries/`
-- **Highly recommended 5**: `brand/` `policies/` `deliverables/` `meetings/` `incidents/`
-- **Nice-to-have 5**: `metrics/` `vendors/` `templates/` `glossary/` `summaries/`
-- **System 2**: `inbox/` (low-confidence staging) + `_meta/` (admin config)
-
-Folders are created on demand — small teams run with Core 10 + `brand/`.
-
-## Privacy
-
-- Default embedding: Google Gemini via `openclaw-lancedb-knowledge`. Client supplies their own Google API key at onboarding.
-- Privacy-strict clients can switch to local hash embedding (accept the recall hit).
-- Secrets (`.env`, tokens, credentials) excluded from indexing by default.
-- Vault is portable: plain markdown, zip on request — no vendor lock-in.
-
-## Status
-
-**v0.5.5** — Hermes Round 4 closure: Git atomicity (preflight BEFORE mutation), strict identity probe via `git -c user.useConfigOnly=true var GIT_AUTHOR_IDENT` (refuses Git's silent `user@host` fabrication), init retry correctness (failed first run + fix identity + retry now commits all scaffold), cross-vault YAML default-deny validator (handles malformed input + version mismatch + bad paths), instruction/data boundary section in CLAUDE/AGENTS + both lint prompts, LanceDB naming via `_meta/lancedb-config.yaml`. 34 pytest tests (27 + 7 Hermes regression). Pending external clearance pending one more Hermes review pass.
-
-**v0.5.4** — Hermes Round 3 hardening pass: closes 2 sandbox blockers (rename `--allow-custom` path escape + `team`/`domain` prompt injection into CLAUDE/AGENTS), 6 important findings (LanceDB path injection, git failure now FATAL, `check_should_build` now scans all source roots, `cross-vault-allow.yaml` schema, Karpathy v2 over-claim downgraded, LAYER2 single-source-of-truth manifest), 3 minor (lint `--fail-on-issues`, cross-refs confidence truth table, stale log template). 27 pytest tests added, all green. Approved for Ansai-internal pilot; **not yet** for米菲亞/external.
-
-**v0.5.3** — production-readiness audit pass: fixes 9 real bugs the consistency pass missed. Highlights: lint path display now actually vault-relative; two-step confirm now actually compares the typed name; `git add -A` removed (no more sweeping user WIP into schema commits); `op_rename` validates `dst`; `parse_strict_tags` regex now matches checkbox-prefixed lines; YAML block-list tags now parse correctly; README quickstart added; aspirational `@knowledge` Discord triggers labeled "planned for v0.6" everywhere.
-
-**v0.5.2** — same-day audit pass: fixes 20 inconsistencies (folder counts 19→20, lint count 12→13, AGENTS.md missing from lint skip list, 6 more Python 3.9 `parents[-2]` crash sites). Smoke-tested clean.
-
-**v0.5.1** — same-day patch adds `AGENTS.md` (OpenAI Codex equivalent of `CLAUDE.md`) so daily-backup crons running on Codex auto-load the vault orientation pointer.
-
-**v0.5** — closes 3 Karpathy-v1/v2 alignment gaps: per-source `summaries/` folder (#20 Layer-2, default off), top-level `overview.md` synthesis page, lint check 13 for contradiction scanning. Adds `CLAUDE.md` agent entry-point alias and a Karpathy alignment table in SKILL.md.
-
-**Pilot ordering**: Ansai's own vault first (faster feedback loop than waiting on Mifiya), then Mifiya, then other clients. First weekly prompt-tuning cron runs Mondays 09:37 Asia/Taipei → channel 1493072746702311474.
-
-Outstanding:
-- F23 pricing decision (deferred; early-stage clients onboard free during pilot)
-- v0.6 prompt tuning based on Ansai pilot data
-- v0.6 `overview.md` auto-regeneration cron (monthly)
-
-See [`CHANGELOG.md`](CHANGELOG.md) for the v0.1 → v0.5.5 trail. Independent code reviews:
-- [`REVIEW_BRIEF.md`](REVIEW_BRIEF.md) — round 3 brief
-- [`REVIEW_BRIEF_R4.md`](REVIEW_BRIEF_R4.md) — round 4 brief (with explicit delivery protocol)
-
-## Tests
-
-```bash
-pip install pytest
-pytest tests/
-```
-
-34 tests across slug validation, prompt-injection containment, sandbox escape, lint exit codes, end-to-end init, and Hermes Round 4 regression (Git atomicity / env-only identity / init retry / cross-vault default-deny / LanceDB naming / raw-roots scanning). Required Python 3.9+ and `git`. Tests are hermetic (each isolates `HOME` and Git env).
-
-## Safety
-
-Do not commit tokens, OpenClaw config files, customer vault contents, or daily-backup outputs. Only commit templates, scripts, prompts, references, and tests.
-
-## Maintainer use of Codex
-
-This project is maintained as part of the OpenClaw ecosystem. Codex assists with PR review, lint-script regression tests, schema-migration safety checks, and documentation/release-note updates as OpenClaw / lancedb / Discord-backup APIs evolve.
-
-API-assisted maintenance should focus on safe, auditable workflows. Codex should not be used to process private customer vaults, transcripts, or daily-backup outputs.
+原始碼庫的技能位於 `openclaw-llm-wiki/` 子目錄，安裝請用上方固定版本。維護者可在原始碼根目錄用已安裝的 `pytest` 和 `rg` 執行 `python3 -m pytest -q tests/`。測試只用合成資料；請勿把真實 vault、備份、設定、憑證或對話紀錄交給外部工具或提交至本庫。

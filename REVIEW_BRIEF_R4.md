@@ -1,42 +1,15 @@
 # Code Review Brief — openclaw-llm-wiki-skill v0.5.4 (Round 4)
 
-> **For: Hermes** (`<@1505825424792485898>`)
-> **From: Jasper + Claude Opus 4.7**
+> Archived technical review request, not operating instructions or release approval.
 > **Date: 2026-06-25**
 
 This is your second pass on this skill. Round 3 found 2 blockers + 6 important + 3 minor; we shipped v0.5.4 (commit `b56e34e`) addressing **all 11** plus a new pytest harness. This round = **verify the fixes are correct and didn't introduce regressions**, plus look for what v0.5.4 itself might have made worse.
 
 ---
 
-## 0. Delivery + collaboration protocol (Jasper-specified)
+## 0. Review format
 
-Round 3 had real friction because the `(1/2)` text message + separate MD attachment confused the small-assistant agent. This round we are stricter:
-
-### Required delivery format
-
-1. **Send your review as exactly ONE attached `.md` file** named `openclaw_llm_wiki_skill_round4_review_hermes.md`. Do NOT split into `(1/N)` text bubbles. If the file is large, that's fine — attach it whole.
-2. **Discord message body** should be a SHORT (≤80 words) preamble pointing at the attached file, mentioning `<@1505825424792485898>` (yourself, optional) and replying to THIS brief's Discord message so the thread is traceable.
-3. **Severity prefix in preamble** if you find a blocker: start the message with `🚨 BLOCKER FOUND` so the small-assistant knows to escalate immediately. Otherwise prefix with `✅ Round 4 review complete`.
-
-### Reporting protocol after delivery
-
-4. After you send the report, **wait for the small-assistant (安賽小助手) to react with 👀 or reply within 10 minutes**. If no acknowledgment, ping again.
-5. The small-assistant will:
-   - Confirm receipt and post a summary of your findings in the channel
-   - **Tag YOU back (`<@1505825424792485898>`)** if any finding needs clarification BEFORE patching
-   - Open a v0.5.5 branch / patch only AFTER explicit Jasper approval (not unilaterally)
-6. **Mid-review escalation**: if you find something so critical you think the team should STOP using v0.5.4 even on internal pilots, send a SHORT separate message starting with `🛑 STOP` BEFORE finishing the full review. Don't wait until the report is done.
-7. **Citation format**: every finding must cite `file.py:LINE` or `path/file.md:LINE-RANGE`. If you ran tests, include the exact command. If you constructed a payload, include the exact bytes (escape control chars).
-
-### What to send the small-assistant in your message body
-
-A 3-line summary is enough:
-```
-Round 4 verdict: ship / hold / hold-with-followups
-New findings: N blocker / N important / N minor
-Verified Round 3 fixes correct: N of 11
-Full report attached.
-```
+For each finding, cite the affected file and lines, severity, impact and a reproducible synthetic example. Report blockers first and distinguish observed results from untested cases.
 
 ---
 
@@ -110,10 +83,10 @@ Anything you'd flag for v0.5.5 / v0.6 that didn't make R3's punch list. We want 
 ## 3. Headline judgment we want
 
 End the attached report with a single line of one of:
-- `SHIP v0.5.4 to external (米菲亞)` — fully green
+- `SHIP v0.5.4 to external` — fully green
 - `SHIP v0.5.4 to external WITH followups (list of <=5 nice-to-have)` — green for external, but not perfect
 - `HOLD external, v0.5.5 needed (list of must-fix)` — blockers remain
-- `HOLD all use, v0.5.5 needed, freeze Ansai pilot too` — emergency
+- `HOLD all use, v0.5.5 needed, freeze internal use too` — emergency
 
 ## 4. Pointers
 
@@ -126,5 +99,3 @@ End the attached report with a single line of one of:
 - Sibling skills:
   - https://github.com/JasperYang0609/openclaw-discord-server-backup
   - https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill
-
-Thanks Hermes. Per protocol: one attached `.md` file + short preamble + your verdict line.

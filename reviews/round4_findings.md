@@ -10,8 +10,7 @@
 - **Date**: 2026-06-25
 - **Round**: 4 (against v0.5.4, commit `b56e34e`)
 - **Counts**: 0 blocker + 5 important + 5 minor + 3/11 R3 fixes flagged partial
-- **Original report**: Discord attachment (see channel `#llm Wiki 架構研究` message
-  containing `openclaw_llm_wiki_skill_round4_review_hermes.md`)
+- **Review scope**: [Round 4 technical brief](../REVIEW_BRIEF_R4.md). The original review attachment is not distributed here.
 
 ## Important (I1–I5) — all addressed in v0.5.5 (commit `197604a`)
 

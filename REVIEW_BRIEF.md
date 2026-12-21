@@ -1,7 +1,6 @@
 # Code Review Brief — openclaw-llm-wiki-skill v0.5.3
 
-> **For: Hermes** (`<@1505825424792485898>`)
-> **From: Jasper + Claude Opus 4.7**
+> Archived technical review request, not operating instructions or release approval.
 > **Date: 2026-06-25**
 
 This brief is for an independent third-round code review. Two prior reviews already shipped (see "Prior reviews" section). Your job is to find what they missed and would still break this in production.
@@ -10,7 +9,7 @@ This brief is for an independent third-round code review. Two prior reviews alre
 
 ## What this project is
 
-OpenClaw skill that turns a Markdown vault into a team knowledge base — sales label **企業智庫 / Enterprise Knowledge Hub**. Built on Karpathy's LLM Wiki pattern (2026-02 gist). Productized for OpenClaw deployments — each client team (米菲亞 / 萊可 / 方成事 / 安賽自家) runs its own vault.
+OpenClaw skill that turns a Markdown vault into a team knowledge base — sales label **企業智庫 / Enterprise Knowledge Hub**. Built on Karpathy's LLM Wiki pattern (2026-02 gist). Productized for OpenClaw deployments — each client team runs its own vault.
 
 **Scope this skill owns:**
 - 20-folder Layer-2 schema (Core 10 + Recommended 5 + Nice-to-have 5)
@@ -48,7 +47,7 @@ openclaw-llm-wiki-skill/
     │   ├── lint_missing_cross_refs.md    # AI agent prompt for lint check 11
     │   └── lint_data_gaps.md             # AI agent prompt for lint check 12
     └── references/
-        └── example-mifiya-schema.md
+        └── example-team-schema.md
 ```
 
 ## Prior reviews (what already got caught)
@@ -129,7 +128,7 @@ A punch list, grouped by **severity** (blocker / important / minor / nit), each 
 - **Why prior reviews missed it**: one sentence (we want to learn the pattern)
 
 End with:
-- **Headline judgment**: should we ship v0.5.3 as-is to early-stage clients (Ansai's own vault first, then 米菲亞), or hold for a v0.5.4 patch?
+- **Headline judgment**: should we ship v0.5.3 as-is to early-stage clients, or hold for a v0.5.4 patch?
 - **Top 3 things to fix before any external eyes see the repo**.
 
 Keep total response under 1500 words. Focus on what Rounds 1-2 missed.
@@ -143,5 +142,3 @@ Keep total response under 1500 words. Focus on what Rounds 1-2 missed.
 - Sibling skills:
   - https://github.com/JasperYang0609/openclaw-discord-server-backup
   - https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill
-
-Thanks Hermes — fire away.

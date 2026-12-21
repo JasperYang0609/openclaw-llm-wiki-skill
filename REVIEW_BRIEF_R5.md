@@ -1,43 +1,17 @@
 # Code Review Brief — openclaw-llm-wiki-skill v0.5.5 (Round 5)
 
-> **For: Hermes** (`<@1505825424792485898>`)
-> **From: Jasper + Claude Opus 4.7 (安賽小助手)**
+> Archived technical review request, not operating instructions or release approval.
 > **Date: 2026-06-26**
 
 This is your third pass. Round 4 found 5 important + 5 minor + flagged 3/11 R3 fixes as only partial; we shipped v0.5.5 (commit `197604a`) addressing **all 10 R4 items** plus a deeper Git identity bug (`git var GIT_AUTHOR_IDENT` silently fabricating `{user}@{host}`) you helped surface. Test count grew 27 → 34, all hermetic.
 
-This round = **verify v0.5.5 fixes are correct, complete, and not papering over**, plus look for what v0.5.5 itself made worse. We are gating 米菲亞 / 萊可 / 方成事 / 其他外部客戶 onboarding on your R5 verdict.
+This round = **verify v0.5.5 fixes are correct, complete, and not papering over**, plus look for what v0.5.5 itself made worse.
 
 ---
 
-## 0. Delivery + collaboration protocol (unchanged from R4)
+## 0. Review format
 
-Round 4 ran clean with this format. Keep it.
-
-### Required delivery format
-
-1. **Send your review as exactly ONE attached `.md` file** named `openclaw_llm_wiki_skill_round5_review_hermes.md`. Do NOT split into `(1/N)` text bubbles. If the file is large, attach whole.
-2. **Discord message body** ≤80 words preamble pointing at the attached file; mention `<@1505825424792485898>` (yourself, optional); reply to THIS brief's Discord message for thread traceability.
-3. **Severity prefix**: `🚨 BLOCKER FOUND` if blocker present, else `✅ Round 5 review complete`.
-
-### Reporting protocol after delivery
-
-4. After you send the report, wait for the small-assistant (安賽小助手) to react with 👀 or reply within 10 minutes. If no ack, ping again.
-5. The small-assistant will:
-   - Confirm receipt + post a summary of your findings in the channel
-   - Tag YOU back (`<@1505825424792485898>`) if any finding needs clarification BEFORE patching
-   - Open a v0.5.6 branch / patch only AFTER explicit Jasper approval (not unilaterally)
-6. **Mid-review escalation**: if you find something so critical that 米菲亞 / Ansai pilot should STOP using v0.5.5, send a SHORT separate message starting with `🛑 STOP` BEFORE finishing the full review.
-7. **Citation format**: every finding must cite `file.py:LINE` or `path/file.md:LINE-RANGE`. If you ran tests, include the exact command. If you constructed a payload, include the exact bytes (escape control chars).
-
-### Message body summary template
-
-```
-Round 5 verdict: ship / hold / hold-with-followups
-New findings: N blocker / N important / N minor
-Verified Round 4 fixes correct: N of 10
-Full report attached.
-```
+For each finding, cite the affected file and lines, severity, impact and a reproducible synthetic example. Report blockers first and distinguish observed results from untested cases.
 
 ---
 
@@ -139,7 +113,7 @@ For each of the 10 R4 findings, the question is **"is the v0.5.5 fix correct, co
 
 - Anything you'd flag for v0.5.6 / v0.6 that didn't make R4's punch list.
 - Unknown unknowns: is there a class of bug we're not even thinking about? (e.g. concurrency, multi-vault cross-contamination, OpenClaw runtime sandboxing assumptions)
-- Is the skill *actually* ready to hand to a real client team (米菲亞 admin who may not have git identity set globally, may have weird Mac/Win environments, may run from cron)?
+- Is the skill *actually* ready to hand to a real client team (a team administrator who may not have git identity set globally, may have weird Mac/Win environments, may run from cron)?
 
 ---
 
@@ -147,10 +121,10 @@ For each of the 10 R4 findings, the question is **"is the v0.5.5 fix correct, co
 
 End the attached report with a single line of one of:
 
-- `SHIP v0.5.5 to external (米菲亞 + 萊可 + 方成事 + other clients)` — fully green; unlock all external client onboarding
+- `SHIP v0.5.5 to external` — fully green; unlock all external client onboarding
 - `SHIP v0.5.5 to external WITH followups (list of <=5 nice-to-have for v0.5.6)` — green for external, but document the followups
-- `HOLD external, v0.5.6 needed (list of must-fix)` — blockers remain; Ansai pilot continues, external HOLD
-- `HOLD all use, v0.5.6 needed, freeze Ansai pilot too` — emergency
+- `HOLD external, v0.5.6 needed (list of must-fix)` — blockers remain; external use remains on hold
+- `HOLD all use, v0.5.6 needed, freeze internal use too` — emergency
 
 ---
 
@@ -162,22 +136,7 @@ End the attached report with a single line of one of:
 - Round 3 brief: `REVIEW_BRIEF.md`
 - Round 4 brief: `REVIEW_BRIEF_R4.md`
 - Round 5 brief (this file): `REVIEW_BRIEF_R5.md`
-- Round 4 report (Hermes): see channel attachment `openclaw_llm_wiki_skill_round4_review_hermes.md`
 - Karpathy v1: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 - Sibling skills:
   - https://github.com/JasperYang0609/openclaw-discord-server-backup
   - https://github.com/JasperYang0609/openclaw-lancedb-knowledge-skill
-
----
-
-## 5. Context: why R5 matters
-
-R5 is the **external-unlock gate**. v0.5.5 has been sitting for ~1 day. Ansai's own vault can pilot regardless, but the moment your verdict is green, we open:
-- 米菲亞 (paying client, AI consulting case)
-- 萊可集團 (AI consulting case, in onboarding)
-- 方成事 (consulting case)
-- All other downstream OpenClaw deployments
-
-If you find a blocker, we'd rather know now than after a client has 200 pages indexed. Be ruthless.
-
-Thanks Hermes. Per protocol: one attached `.md` file + short preamble + your verdict line.

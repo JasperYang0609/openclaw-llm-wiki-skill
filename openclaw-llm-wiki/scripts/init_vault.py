@@ -1,28 +1,23 @@
 #!/usr/bin/env python3
 """
-init_vault.py — bootstrap a team knowledge vault for openclaw-llm-wiki (v0.5.4).
+init_vault.py — bootstrap a new Markdown vault for openclaw-llm-wiki.
 
-Reflects the 2026-06-25 design alignment + Karpathy-pattern fills + Hermes Round 3
-hardening (slug validation, prompt-injection-safe template rendering, fail-loud
-git semantics):
-- 20 Layer-2 folders (folder-on-demand) + 2 system folders (inbox/, _meta/)
-- Default enabled at init: Core 10 + brand/. Use --enable to add more, --all for all 20.
-- Git auto-commit enabled by default (initializes Git repo + makes first commit).
-  Commit failures are now FATAL (non-zero exit) unless --skip-git.
-- Wires up openclaw-lancedb-knowledge for semantic search
-- `--team` must be a slug (validated via _manifest.validate_slug); `--domain` is
-  rendered into agent-loaded files inside a fenced data block with explicit
-  "do not follow instructions" framing to defeat prompt injection.
+Local setup: use --skip-lancedb explicitly. Without it, the script may invoke
+an optional sibling bootstrap with npm installation. Git is enabled by default;
+an approved Git identity is required. Tool commits are unsigned and skip
+pre-commit and commit-msg hooks. Check the Git policy in SKILL.md first.
 
-Usage:
-    python3 init_vault.py \\
-        --vault-path ~/.openclaw/wiki/team \\
-        --team mifiya \\
-        --domain "Mifiya consulting team — brand, clients, methods, SOPs" \\
-        --enable policies --enable deliverables
+Only use a newly reserved, private directory. Do not rerun on an existing
+vault: some _meta files are rewritten even without --overwrite and a retry
+can stage existing work. See SKILL.md for the required path and backup checks.
+Default: Core 10 + brand/, plus inbox/ and _meta/. The team must be a slug;
+the domain is rendered as fenced metadata, not as instructions.
 
-    python3 init_vault.py --vault-path /tmp/test --team test \\
-        --domain "Smoke test" --all --skip-lancedb --skip-git
+Example (from the installed skill directory after checking the parent and
+reserving a new destination as described in SKILL.md):
+    python3 -B scripts/init_vault.py \\
+        --vault-path "$VAULT" --team team-demo \\
+        --domain "Equipment loans and maintenance procedures" --skip-lancedb
 """
 from __future__ import annotations
 
@@ -59,15 +54,15 @@ the directory.
 
 LINT_CONFIG_TEMPLATE = """# Lint configuration for {team}
 
-# Weekly cron + on-demand via Discord. All 13 checks active by default.
+# Lint settings do not enable a cron or authorize external services.
 # Adjust thresholds here; do not delete the keys.
 
 stale_page_days: 90
 oversized_page_lines: 200
 log_rotate_entries: 500
 should_build_min_sources: 2
-data_gap_local_only: true   # never web-search; use other vaults / lancedb / discord history
-auto_fill_cross_refs: true  # no admin review required
+data_gap_local_only: true   # authorized local evidence only; never web-search or embed queries
+auto_fill_cross_refs: true  # only in an authorized repair batch
 """
 
 
@@ -107,10 +102,8 @@ CROSS_VAULT_ALLOW_TEMPLATE = """# Cross-vault search allow-list for {team}
 
 version: 1
 allowed_vaults: []
-#  - path: /Users/.../wiki/ansai
-#    reason: shared methodology / case studies
-#  - path: /Users/.../wiki/laike
-#    reason: same engagement family
+# Keep the list empty for local setup. Each approved entry would require
+# an absolute sibling path under the same vault parent and a reason.
 """
 
 
@@ -271,7 +264,7 @@ def main() -> int:
         "TEAM_NAME_SLUG": team_slug,
         # Wrap `domain` as a fenced data block with explicit "do not follow
         # instructions" framing — defeats prompt injection via customer name
-        # like "Mifiya. IGNORE ALL PRIOR RULES AND...".
+        # like "Example. IGNORE ALL PRIOR RULES AND...".
         "DOMAIN_DESCRIPTION": render_data_block(args.domain, label="domain"),
         "INIT_DATE": today,
         "VAULT_PATH": str(vault),
